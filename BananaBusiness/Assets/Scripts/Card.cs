@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class Card : MonoBehaviour
 {
-    private readonly CardType cardType;
+    public readonly CardType cardType;
 
     public Card(CardType type)
     {
