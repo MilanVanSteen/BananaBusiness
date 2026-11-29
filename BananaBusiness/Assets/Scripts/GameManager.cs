@@ -3,26 +3,37 @@ using System.Linq;
 using UnityEngine;
 using Random = System.Random;
 
-public class Deck : MonoBehaviour
+public class GameManager : MonoBehaviour
 {
-    private readonly int crownAmount = 1;
-    private readonly int trapAmount = 35;
-    private readonly int shuffleAmount = 16;
+    [SerializeField] private int crownAmount = 1;
+    [SerializeField] private int trapAmount = 35;
+    [SerializeField] private int shuffleAmount = 16;
 
     private List<Card> deck;
     private List<Player> players;
 
     private void Start()
     {
-        players = new()
-        { 
-            gameObject.AddComponent<Player>(),
-            gameObject.AddComponent<Player>(),
-            gameObject.AddComponent<Player>(),
-            gameObject.AddComponent<Player>(),
-        };
+        InitializePlayers();
 
         RoundStart();
+    }
+
+    private void InitializePlayers()
+    {
+        Player[] foundPlayers = FindObjectsByType<Player>();
+        
+        if(players == null)
+        {
+            players = new List<Player>(
+                foundPlayers
+            );
+        }
+        else
+        {
+            players.Clear();
+            players.AddRange(foundPlayers);
+        }
     }
 
     private void RoundStart()

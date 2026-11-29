@@ -1,8 +1,17 @@
 using UnityEngine;
 using System.Collections.Generic;
-public class Player : MonoBehaviour
+
+public class Player : MonoBehaviour, IPlayer
 {
     private List<Card> hand;
+    public List<Card> Hand
+    {
+        get { return hand; }
+    }
+
+    [SerializeField] private List<PlaySlot> playSlots;
+    
+    [SerializeField] private bool IsCPU;
 
     public void AddtoHand(Card card)
     {
@@ -16,10 +25,5 @@ public class Player : MonoBehaviour
         // }
 
         hand.Add(card);
-    }
-    
-    public List<Card> Hand
-    {
-        get { return hand; }
     }
 }
