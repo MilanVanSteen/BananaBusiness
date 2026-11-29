@@ -44,6 +44,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 05acd6dd2683de442bdbc8615228f72f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Deck
+  trapPrefab: {fileID: 4732507332220453447, guid: bd39488ae6453f64a8a59d05757a91ae, type: 3}
+  shufflePrefab: {fileID: 6707397143730638045, guid: 6207c6b076527fb44876ce5eeb5ff4db, type: 3}
+  crownPrefab: {fileID: 1877205742077560417, guid: 2b7c76cc661191c4d92a16b2b0aec5ab, type: 3}
+  cardParent: {fileID: 0}
   crownAmount: 1
   trapAmount: 35
   shuffleAmount: 16

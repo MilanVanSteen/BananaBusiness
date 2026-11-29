@@ -5,6 +5,14 @@ using Random = System.Random;
 
 public class GameManager : MonoBehaviour
 {
+    public static GameManager Instance { get; private set; }
+
+    [Header("Card Prefabs")]
+    [SerializeField] private Card trapPrefab;
+    [SerializeField] private Card shufflePrefab;
+    [SerializeField] private Card crownPrefab;
+    [SerializeField] private Transform cardParent;
+
     [SerializeField] private int crownAmount = 1;
     [SerializeField] private int trapAmount = 35;
     [SerializeField] private int shuffleAmount = 16;
@@ -12,11 +20,26 @@ public class GameManager : MonoBehaviour
     private List<Card> deck;
     private List<Player> players;
 
+    private void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+    }
+
     private void Start()
     {
         InitializePlayers();
 
-        RoundStart();
+        GameStart();
     }
 
     private void InitializePlayers()
@@ -36,7 +59,7 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    private void RoundStart()
+    private void GameStart()
     {
         // Create and shuffle the deck before the round
         CreateDeck();
@@ -46,6 +69,13 @@ public class GameManager : MonoBehaviour
 
         //Cards randomly fill hands, 4 for each player
         FillHands(handCards);
+
+        CardPlaceManager.Instance.BeginPlacement(players);
+    }
+
+    public void RoundStart()
+    {
+        // Logic to start the round goes here
     }
 
     private void CreateDeck()
@@ -56,17 +86,18 @@ public class GameManager : MonoBehaviour
         }
         else
         {
+            foreach (var c in deck) if (c != null) Destroy(c.gameObject);
             deck.Clear();
         }
 
         for (int i = 0; i < trapAmount; i++)
         {
-            deck.Add(new(CardType.Trap));
+            deck.Add(SpawnCard(trapPrefab, CardType.Trap));
         }
 
         for (int i = 0; i < shuffleAmount; i++)
         {
-            deck.Add(new(CardType.Shuffle));
+            deck.Add(SpawnCard(shufflePrefab, CardType.Shuffle));
         }
 
         // Shuffle the deck before the round starts
@@ -75,15 +106,24 @@ public class GameManager : MonoBehaviour
         Debug.Log("Deck cards after shuffle: " + string.Join(", ", deck.Select(card => card.cardType.ToString())));
     }
 
+    private Card SpawnCard(Card prefab, CardType type)
+    {
+        Card card = Instantiate(prefab, cardParent);
+        card.Init(type);
+        card.SetVisible(false); // hidden until dealt to a hand
+        return card;
+    }
+
     private List<Card> DrawCardsInPlay()
     {
         // Draw the initial hand for the round
         List<Card> handCards = deck.Take(16 - crownAmount).ToList();
+        deck.RemoveRange(0, handCards.Count);
 
         // Add the crown cards to the hand
         for (int i = 0; i < crownAmount; i++)
         {
-            handCards.Add(new(CardType.Crown));
+            handCards.Add(SpawnCard(crownPrefab, CardType.Crown));
         }
 
         // Shuffle the hand after adding crown cards
@@ -97,13 +137,19 @@ public class GameManager : MonoBehaviour
     private void FillHands(List<Card> handCards)
     {
         var random = new Random();
+
         foreach (Player player in players)
         {
-            for (int i = 0; i < 4; i++)
+            player.ClearHand();
+
+            for (int i = 0; i < 4 && handCards.Count > 0; i++)
             {
                 int index = random.Next(handCards.Count);
-                player.AddtoHand(handCards[index]);
+                Card card = handCards[index];
                 handCards.RemoveAt(index);
+
+                player.AddtoHand(card);
+                card.SetVisible(true);
             }
         }
       

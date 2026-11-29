@@ -3,19 +3,24 @@ using UnityEngine;
 public class Card : MonoBehaviour
 {
     [SerializeField] public CardType cardType;
+    public CardType CardType => cardType;
+
     [SerializeField] private Sprite cardFrontImage;
     [SerializeField] private Sprite cardBackImage;
+    [SerializeField] private SpriteRenderer renderer;
+    public SpriteRenderer Renderer => renderer;
 
-    public Card(CardType type)
+    public PlaySlot Slot { get; set; }
+    public bool IsPlaced => Slot != null;
+
+    public void Init(CardType type)
     {
         cardType = type;
+        if (renderer != null) renderer.sprite = cardFrontImage;
     }
 
-    private void Awake()
+    public void SetVisible(bool visible)
     {
-        if (cardFrontImage == null || cardBackImage == null)
-        {
-            Debug.LogWarning("Card images are not assigned for " + gameObject.name);
-        }
+        gameObject.SetActive(visible);
     }
 }
