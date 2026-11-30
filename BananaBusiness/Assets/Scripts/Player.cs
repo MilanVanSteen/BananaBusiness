@@ -59,10 +59,9 @@ public class Player : MonoBehaviour, IPlayer
                 DrawACard();
             else
                 StealACard();
-
+            
             return;
         }
-
 
         Debug.Log("Player " + name + " is starting their turn.");
         // Add logic for starting the player's turn here

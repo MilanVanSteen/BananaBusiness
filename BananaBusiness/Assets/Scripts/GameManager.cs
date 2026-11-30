@@ -1,7 +1,9 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using Random = System.Random;
 
 public class GameManager : MonoBehaviour
@@ -21,6 +23,9 @@ public class GameManager : MonoBehaviour
     private List<Card> deck;
     private List<Player> players;
     public List<Player> Players => players;
+
+    [SerializeField] private float turnTime = 3f; // Time in seconds for CPU to auto-advance turn
+    private bool continueTurn;
 
     private void Awake()
     {
@@ -77,10 +82,43 @@ public class GameManager : MonoBehaviour
 
     public void RoundStart()
     {
-        for (int i = 0; i < players.Count; i++)
+        StartCoroutine(PlayTurns());
+    }
+
+    private IEnumerator PlayTurns()
+    {
+        foreach (Player player in players)
         {
-            Debug.Log("Starting turn for player: " + players[i].name);
-            players[i].StartTurn();
+            continueTurn = false;
+            player.StartTurn();
+
+            if (player.IsCPU)
+            {
+                float endTime = Time.time + turnTime;
+
+                while (!continueTurn && Time.time < endTime)
+                    yield return null;
+            }
+            else
+            {
+                while (!continueTurn)
+                    yield return null;
+            }
+        }
+
+        Debug.Log("Round complete.");
+    }
+
+    public void NextTurn()
+    {
+        continueTurn = true;
+    }
+
+    private void Update()
+    {
+        if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
+        {
+            NextTurn();
         }
     }
 
