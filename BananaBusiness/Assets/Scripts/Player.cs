@@ -20,6 +20,7 @@ public class Player : MonoBehaviour, IPlayer
     private void Update()
     {
         if(GameManager.Instance.CurrentTurnPlayer != this) return;
+        if (UIManager.Instance.IsPaused || UIManager.Instance.IsEnded) return; // Block clicks and keys when paused or ended
 
         if (Keyboard.current != null && Keyboard.current.dKey.wasPressedThisFrame) CardManager.Instance.DrawACard(this);
 

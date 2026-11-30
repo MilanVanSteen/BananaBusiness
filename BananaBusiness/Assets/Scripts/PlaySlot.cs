@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class PlaySlot : MonoBehaviour
 {
-    [SerializeField] private Card cardInSlot;
+    private Card cardInSlot;
 
     public Card CardInSlot => cardInSlot;
     public bool IsEmpty => cardInSlot == null;
@@ -27,12 +27,8 @@ public class PlaySlot : MonoBehaviour
         return card;
     }
 
-    // private void OnMouseDown()
-    // {
-    //     // if (Input.GetMouseButtonDown(1)) {
-    //     //     // Do right-click stuff here
-    //     // }
-
-    //     Debug.Log("PlaySlot clicked collider: " + gameObject.name);
-    // }
+    public void ClearSlot()
+    {
+        cardInSlot = null;
+    }
 }

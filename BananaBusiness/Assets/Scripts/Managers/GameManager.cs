@@ -57,13 +57,17 @@ public class GameManager : MonoBehaviour
 
     private void GameStart()
     {
+        // Reset game state
+        Time.timeScale = 1f; // Ensure time is running
+        CurrentTurnPlayer = null;
+        
         // Create and shuffle the deck before the round
         CardManager.Instance.CreateDeck();
 
         // Draw the initial hand for the round
         List<Card> handCards = CardManager.Instance.DrawCardsInPlay();
 
-        //Cards randomly fill hands, 4 for each player
+        // Cards randomly fill hands, 4 for each player
         FillHands(handCards);
 
         CardPlaceManager.Instance.BeginPlacement();
@@ -111,7 +115,63 @@ public class GameManager : MonoBehaviour
     public void EndGame()
     {
         Debug.Log("Game ended.");
-        // Implement any additional end game logic here, such as showing the final scores or returning to the main menu.
+
+        // Check if player won
+        bool playerWon = false;
+        Player humanPlayer = players.FirstOrDefault(p => !p.IsCPU);
+        if (humanPlayer != null)
+        {
+            playerWon = humanPlayer.PlaySlots.All(slot => slot.IsEmpty || slot.CardInSlot.CardType == CardType.Crown);
+        }
+        UIManager.Instance.SetPlayerWon(playerWon);
+
+        UIManager.Instance.ShowEndScreen(true);
+
+        // Implement any additional end game logic here
+    }
+
+    public void RestartGame()
+    {
+        Debug.Log("Restarting game...");
+        
+        // Clear UI
+        UIManager.Instance.ShowEndScreen(false);
+        UIManager.Instance.ResumePauseButton(); // Ensure unpaused
+        UIManager.Instance.ShowNextButton(false);
+        
+        // Clear all cards from play
+        ClearAllCards();
+        
+        // Reset CardManager state
+        StopAllCoroutines();
+        
+        // Start fresh game
+        GameStart();
+    }
+
+    private void ClearAllCards()
+    {
+        // Destroy all cards in the scene
+        Card[] allCards = FindObjectsByType<Card>();
+        foreach (Card card in allCards)
+        {
+            Destroy(card.gameObject);
+        }
+        
+        // Clear hands
+        foreach (Player player in players)
+        {
+            player.ClearHand();
+        }
+
+        // Clear all playslots
+        foreach (Player player in players)
+        {
+            foreach (PlaySlot slot in player.PlaySlots)
+            {
+                slot.ClearSlot();
+            }
+        }
     }
 
     public void NextTurn()
@@ -124,6 +184,7 @@ public class GameManager : MonoBehaviour
 
     private void Update()
     {
+        if (UIManager.Instance.IsPaused || UIManager.Instance.IsEnded) return; // Block clicks and keys when paused or ended
         if (CurrentTurnPlayer != null && CurrentTurnPlayer.IsCPU && Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
         {
             NextTurn();

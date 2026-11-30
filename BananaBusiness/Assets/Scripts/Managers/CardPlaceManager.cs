@@ -62,6 +62,7 @@ public class CardPlaceManager : MonoBehaviour
     private void Update()
     {
         if (currentState == GameState.Inactive || humanPlayer == null) return;
+        if (UIManager.Instance.IsPaused || UIManager.Instance.IsEnded) return; // Block clicks and keys when paused or ended
         if (Mouse.current == null || !Mouse.current.leftButton.wasPressedThisFrame) return;
 
         Vector2 screenPos = Mouse.current.position.ReadValue();
