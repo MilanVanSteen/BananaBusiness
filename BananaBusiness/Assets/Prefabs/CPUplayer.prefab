@@ -187,6 +187,7 @@ Transform:
   - {fileID: 6280179711672948197}
   - {fileID: 4558298926192578511}
   - {fileID: 5464041879932347654}
+  - {fileID: 1626644876651148885}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1950395311737149823
@@ -206,8 +207,39 @@ MonoBehaviour:
   - {fileID: 701376223398898397}
   - {fileID: 3584494735074059427}
   - {fileID: 3868304800125719592}
-  handArea: {fileID: 0}
+  handArea: {fileID: 1626644876651148885}
   isCPU: 1
+--- !u!1 &4611316187660352605
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1626644876651148885}
+  m_Layer: 0
+  m_Name: Hand
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1626644876651148885
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4611316187660352605}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -4.2, y: -4, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1622457884769991120}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6186076335174637870
 GameObject:
   m_ObjectHideFlags: 0

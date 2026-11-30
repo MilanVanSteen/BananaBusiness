@@ -711,6 +711,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CardPlaceManager
   cam: {fileID: 0}
   sizeMultiplier: 1.33
+  cardPlacementActive: 0
 --- !u!1001 &5541106309545472627
 PrefabInstance:
   m_ObjectHideFlags: 0
