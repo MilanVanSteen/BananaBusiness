@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 using System.Linq;
+using UnityEngine.InputSystem;
 
 public class Player : MonoBehaviour, IPlayer
 {
@@ -18,7 +19,13 @@ public class Player : MonoBehaviour, IPlayer
 
     private Card drawnCard;
     public bool HasDrawnCard => drawnCard != null;
+    
+    private void Update()
+    {
+        if(GameManager.Instance.CurrentTurnPlayer != this) return;
 
+        if (Keyboard.current != null && Keyboard.current.dKey.wasPressedThisFrame) DrawACard();
+    }
 
     public void AddtoHand(Card card)
     {
@@ -92,6 +99,12 @@ public class Player : MonoBehaviour, IPlayer
         }
         else
         {
+            drawnCard.transform.SetParent(handArea, false);
+            drawnCard.transform.localPosition = Vector3.zero;
+            drawnCard.transform.localScale = drawnCard.transform.localScale * CardPlaceManager.Instance.SizeMultiplier;
+            drawnCard.SetVisible(true);
+
+            CardPlaceManager.Instance.cardPlacementActive = true;
             Debug.Log("Choose one of your non-crown cards to replace.");
         }
     }

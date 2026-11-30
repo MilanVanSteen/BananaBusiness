@@ -9,11 +9,13 @@ public class CardPlaceManager : MonoBehaviour
 
     [SerializeField] private Camera cam;
     [SerializeField] private float sizeMultiplier = 1.33f; // 0.15 -> 0.2
+    public float SizeMultiplier => sizeMultiplier;
 
     private List<Player> players;
     private Player humanPlayer;
     private Card selectedCard;
-    private bool cardPlacementActive = false;
+    private bool beginPlacementActive = false;
+    public bool cardPlacementActive = false;
 
     private void Awake()
     {
@@ -38,21 +40,24 @@ public class CardPlaceManager : MonoBehaviour
         humanPlayer = players.FirstOrDefault(p => !p.IsCPU);
 
         foreach (Player player in players)
+        {
             if (player.IsCPU) PlaceCPUCards(player);
+        }
         
         cardPlacementActive = true;
+        beginPlacementActive = true;
     }
 
     private void Update()
     {
-        if(cardPlacementActive != true) return;
+        if(!cardPlacementActive) return;
         if (humanPlayer == null) return;
         if (Mouse.current == null || !Mouse.current.leftButton.wasPressedThisFrame) return;
 
         Vector2 screenPos = Mouse.current.position.ReadValue();
         Vector2 worldPos = cam.ScreenToWorldPoint(screenPos);
-
         Collider2D hit2D = Physics2D.OverlapPoint(worldPos);
+
         if (hit2D == null)
         {
             Debug.Log($"No 2D collider at {worldPos}");
@@ -62,15 +67,34 @@ public class CardPlaceManager : MonoBehaviour
         Debug.Log($"Hit: {hit2D.name}");
 
         Card card = hit2D.GetComponentInParent<Card>();
-        if (card != null && humanPlayer.HasInHand(card) && !card.IsPlaced)
+        PlaySlot slot = card != null ? card.Slot : hit2D.GetComponentInParent<PlaySlot>();
+
+        if(beginPlacementActive)
         {
-            SelectCard(card);
+            if (card != null && humanPlayer.HasInHand(card) && !card.IsPlaced)
+            {
+                SelectCard(card);
+                return;
+            }
+
+            if (slot != null && selectedCard != null && humanPlayer.PlaySlots.Contains(slot))
+            {
+                TryPlace(slot, selectedCard);
+            }
+
             return;
         }
 
-        PlaySlot slot = hit2D.GetComponentInParent<PlaySlot>();
-        if (slot != null && selectedCard != null && humanPlayer.PlaySlots.Contains(slot))
-            TryPlace(slot, selectedCard);
+        if (GameManager.Instance.CurrentTurnPlayer != humanPlayer || !humanPlayer.HasDrawnCard) return;
+        if (slot != null && humanPlayer.PlaySlots.Contains(slot) && !slot.IsEmpty && slot.CardInSlot.CardType != CardType.Crown)
+        {
+            humanPlayer.SwapDrawnCard(slot);
+            if (!humanPlayer.HasDrawnCard)
+            {
+                cardPlacementActive = false;
+                GameManager.Instance.NextTurn();
+            }
+        }
     }
 
     private void SelectCard(Card card)
@@ -78,15 +102,21 @@ public class CardPlaceManager : MonoBehaviour
         if(selectedCard == card)
         {
             selectedCard.transform.localScale = selectedCard.transform.localScale * (1 / sizeMultiplier);
+            selectedCard.Renderer.sortingOrder = 0;
             Debug.Log("Deselected card: " + selectedCard.name);
             selectedCard = null;
             return;
         }
 
-        if (selectedCard != null) selectedCard.transform.localScale = card.transform.localScale;
+        if (selectedCard != null)
+        {
+            selectedCard.transform.localScale = card.transform.localScale;
+            selectedCard.Renderer.sortingOrder = 0;
+        }
 
         selectedCard = card;
         card.transform.localScale = card.transform.localScale * sizeMultiplier;
+        selectedCard.Renderer.sortingOrder = 1;
         Debug.Log("Selected card: " + card.name);
     }
 
@@ -95,6 +125,7 @@ public class CardPlaceManager : MonoBehaviour
         if (!slot.PlaceCard(card)) return;
 
         card.transform.localScale = slot.transform.localScale;
+        selectedCard.Renderer.sortingOrder = 0;
         selectedCard = null;
 
         Debug.Log("Placed card: " + card.name + " in slot: " + slot.name);
@@ -103,6 +134,7 @@ public class CardPlaceManager : MonoBehaviour
         {
             Debug.Log("Human placed all 4: resolve the turn.");
             cardPlacementActive = false;
+            beginPlacementActive = false;
             GameManager.Instance.RoundStart();
         }
     }

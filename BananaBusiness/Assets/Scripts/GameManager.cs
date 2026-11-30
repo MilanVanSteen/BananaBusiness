@@ -26,6 +26,7 @@ public class GameManager : MonoBehaviour
 
     [SerializeField] private float turnTime = 3f; // Time in seconds for CPU to auto-advance turn
     private bool continueTurn;
+    public Player CurrentTurnPlayer { get; private set; }
 
     private void Awake()
     {
@@ -90,6 +91,8 @@ public class GameManager : MonoBehaviour
         foreach (Player player in players)
         {
             continueTurn = false;
+
+            CurrentTurnPlayer = player;
             player.StartTurn();
 
             if (player.IsCPU)
@@ -106,6 +109,7 @@ public class GameManager : MonoBehaviour
             }
         }
 
+        CurrentTurnPlayer = null;
         Debug.Log("Round complete.");
     }
 
@@ -116,6 +120,11 @@ public class GameManager : MonoBehaviour
 
     private void Update()
     {
+        // if (CurrentPlayer != null && CurrentPlayer.IsCPU && Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
+        // {
+        //     NextTurn();
+        // }
+
         if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
         {
             NextTurn();
