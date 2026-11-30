@@ -93,11 +93,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CardManager
   trapPrefab: {fileID: 4732507332220453447, guid: bd39488ae6453f64a8a59d05757a91ae, type: 3}
   shufflePrefab: {fileID: 6707397143730638045, guid: 6207c6b076527fb44876ce5eeb5ff4db, type: 3}
+  bananaFakePrefab: {fileID: 4732507332220453447, guid: e3d060ca2d70c004b896f17ccb127a89, type: 3}
   crownPrefab: {fileID: 1877205742077560417, guid: 2b7c76cc661191c4d92a16b2b0aec5ab, type: 3}
   cardParent: {fileID: 6245739109846885926}
   crownAmount: 1
-  trapAmount: 35
-  shuffleAmount: 16
+  trapAmount: 16
+  shuffleAmount: 0
+  bananaFakeAmount: 25
 --- !u!114 &4908649846348805640
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -110,4 +112,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d368479610eb56b438cba62d6eebdd2a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIManager
+  introText: {fileID: 0}
+  startFirstRoundButton: {fileID: 0}
+  turnText: {fileID: 0}
+  turnExplanationGroup: {fileID: 0}
+  stealExplanationGroup: {fileID: 0}
+  drawExplanationGroup: {fileID: 0}
   nextButton: {fileID: 0}
+  monkeyTextGroup: {fileID: 0}
+  monkeyText: {fileID: 0}
+  endScreen: {fileID: 0}
+  endText: {fileID: 0}
+  pauseScreen: {fileID: 0}

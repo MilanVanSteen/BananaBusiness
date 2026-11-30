@@ -69,17 +69,22 @@ public class GameManager : MonoBehaviour
 
         // Cards randomly fill hands, 4 for each player
         FillHands(handCards);
-
+        
         CardPlaceManager.Instance.BeginPlacement();
     }
 
     public void RoundStart()
     {
+        UIManager.Instance.ShowStartFirstRoundButton(false);
+        
         StartCoroutine(PlayTurns());
     }
 
     private IEnumerator PlayTurns()
     {
+        // Show round UI elements
+        UIManager.Instance.ShowRoundItems(true);
+
         foreach (Player player in players)
         {
             continueTurn = false;
@@ -89,17 +94,13 @@ public class GameManager : MonoBehaviour
 
             if (player.IsCPU)
             {
-                // float endTime = Time.time + turnTime;
-
-                // while (!continueTurn && Time.time < endTime)
-                //     yield return null;
-
-                UIManager.Instance.ShowNextButton(true);
+                UIManager.Instance.UpdateTurnItems(false); // CPU's turn
                 while (!continueTurn)
                     yield return null;
             }
             else
             {
+                UIManager.Instance.UpdateTurnItems(true); // player's turn
                 while (!continueTurn)
                     yield return null;
             }
@@ -116,18 +117,37 @@ public class GameManager : MonoBehaviour
     {
         Debug.Log("Game ended.");
 
-        // Check if player won
+        // Find who has the crown card - that player wins
         bool playerWon = false;
         Player humanPlayer = players.FirstOrDefault(p => !p.IsCPU);
+        
         if (humanPlayer != null)
         {
-            playerWon = humanPlayer.PlaySlots.All(slot => slot.IsEmpty || slot.CardInSlot.CardType == CardType.Crown);
+            // Check if the human player has a crown card in their hand or slots
+            bool hasCrown = humanPlayer.Hand.Any(card => card.CardType == CardType.Crown) ||
+                            humanPlayer.PlaySlots.Any(slot => !slot.IsEmpty && slot.CardInSlot.CardType == CardType.Crown);
+            playerWon = hasCrown;
+
+            if (hasCrown)
+            {
+                Debug.Log($"Player {humanPlayer.name} has the crown!");
+            }
+            else
+            {
+                // Find who has the crown
+                Player crownHolder = players.FirstOrDefault(p => 
+                    p.Hand.Any(card => card.CardType == CardType.Crown) ||
+                    p.PlaySlots.Any(slot => !slot.IsEmpty && slot.CardInSlot.CardType == CardType.Crown));
+                
+                if (crownHolder != null)
+                {
+                    Debug.Log($"Player {crownHolder.name} has the crown!");
+                }
+            }
         }
+        
         UIManager.Instance.SetPlayerWon(playerWon);
-
         UIManager.Instance.ShowEndScreen(true);
-
-        // Implement any additional end game logic here
     }
 
     public void RestartGame()
@@ -137,7 +157,7 @@ public class GameManager : MonoBehaviour
         // Clear UI
         UIManager.Instance.ShowEndScreen(false);
         UIManager.Instance.ResumePauseButton(); // Ensure unpaused
-        UIManager.Instance.ShowNextButton(false);
+        UIManager.Instance.ShowRoundItems(false);
         
         // Clear all cards from play
         ClearAllCards();
@@ -179,7 +199,6 @@ public class GameManager : MonoBehaviour
     {
         if (CurrentTurnPlayer != null)
         {
-            UIManager.Instance.ShowNextButton(false);
             continueTurn = true;
         }
         else

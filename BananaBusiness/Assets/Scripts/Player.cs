@@ -31,7 +31,14 @@ public class Player : MonoBehaviour, IPlayer
         if(GameManager.Instance.CurrentTurnPlayer != this) return;
         if (UIManager.Instance.IsPaused || UIManager.Instance.IsEnded) return; // Block clicks and keys when paused or ended
 
-        if (Keyboard.current != null && Keyboard.current.dKey.wasPressedThisFrame) CardManager.Instance.DrawACard(this);
+        if (Keyboard.current != null && Keyboard.current.dKey.wasPressedThisFrame)
+        {
+            CardManager.Instance.DrawACard(this);
+            if (CardManager.Instance.HasDrawnCard)
+            {
+                CardPlaceManager.Instance.SetSwappingState();
+            }
+        }
 
         if (Keyboard.current != null && Keyboard.current.sKey.wasPressedThisFrame) CardManager.Instance.StealACard(this);
     }

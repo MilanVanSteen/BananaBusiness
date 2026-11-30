@@ -43,7 +43,8 @@ public class CardPlaceManager : MonoBehaviour
         {
             if (player.IsCPU) PlaceCPUCards(player);
         }
-        
+
+        UIManager.Instance.ShowIntroText(true);
         SetState(GameState.InitialPlacement);
     }
 
@@ -130,7 +131,7 @@ public class CardPlaceManager : MonoBehaviour
 
     private void HandleSwappingClick(PlaySlot slot)
     {        
-        if (!CardManager.Instance.HasDrawnCard || GameManager.Instance.CurrentTurnPlayer != humanPlayer || slot == null || !humanPlayer.PlaySlots.Contains(slot) || slot.IsEmpty || slot.CardInSlot.CardType == CardType.Crown)
+        if (!CardManager.Instance.HasDrawnCard || GameManager.Instance.CurrentTurnPlayer != humanPlayer || slot == null || !humanPlayer.PlaySlots.Contains(slot) || (slot.CardInSlot != null && slot.CardInSlot.CardType == CardType.Crown))
         {
             Debug.LogWarning("No card has been drawn yet! You must draw a card first by clicking the DECK. Or it is not your turn.");
             return;
@@ -141,6 +142,10 @@ public class CardPlaceManager : MonoBehaviour
         {
             SetInactiveState();
 
+            // Show draw event
+            UIManager.Instance.ShowMonkeyTextGroup(true);
+            UIManager.Instance.UpdateMonkeyText("You drew and placed a card! Cards remaining in deck: " + CardManager.Instance.CountDeck());
+
             // End game if deck is now empty
             if (CardManager.Instance.CountDeck() == 0)
             {
@@ -149,7 +154,8 @@ public class CardPlaceManager : MonoBehaviour
                 return;
             }
 
-            GameManager.Instance.NextTurn();
+            UIManager.Instance.ShowDrawExplanationGroup(false);
+            UIManager.Instance.ShowNextButton(true);
         }
     }
 
@@ -161,8 +167,14 @@ public class CardPlaceManager : MonoBehaviour
             return;
         }
 
-        if (slot != null && selectedCard != null && humanPlayer.PlaySlots.Contains(slot) && !slot.IsEmpty)
+        if (slot != null && selectedCard != null && humanPlayer.PlaySlots.Contains(slot))
         {
+            if (slot.IsEmpty)
+            {
+                Debug.LogWarning("Cannot steal with an empty slot! You must have a card to swap.");
+                return;
+            }
+
             if (slot.CardInSlot.CardType == CardType.Crown)
             {
                 Debug.LogWarning("Cannot swap with a crown card.");
@@ -183,6 +195,13 @@ public class CardPlaceManager : MonoBehaviour
             {
                 PlaySlot stealSlot = targetPlayerOwner.PlaySlots.First(s => s.CardInSlot == selectedCard);
                 
+                // Verify the slot still has a card (wasn't emptied by trap/steal)
+                if (stealSlot.IsEmpty)
+                {
+                    Debug.LogWarning("Cannot steal from an empty slot!");
+                    return;
+                }
+                
                 // Check if the card being stolen is a trap
                 Card cardToSteal = stealSlot.CardInSlot;
                 if (cardToSteal.CardType == CardType.Trap)
@@ -193,11 +212,18 @@ public class CardPlaceManager : MonoBehaviour
                     // Discard the trap
                     stealSlot.RemoveCard();
                     Destroy(cardToSteal.gameObject);
+                    
+                    // Update UI to show trap event
+                    UIManager.Instance.ShowMonkeyTextGroup(true);
+                    UIManager.Instance.UpdateMonkeyText($"You stole a trap and instead lost a life! ({humanPlayer.Lives} remaining)");
                 }
                 else
                 {
                     // Normal swap only happens if NOT a trap
                     CardManager.Instance.SwapTwoCards(humanPlayer, stealSlot, slot, targetPlayerOwner);
+                    UIManager.Instance.ShowMonkeyTextGroup(true);
+                    UIManager.Instance.UpdateMonkeyText($"You stole and swapped a card with {targetPlayerOwner.name}!");
+                    
                     selectedCard.transform.localScale = selectedCard.transform.localScale * (1 / sizeMultiplier);
                     selectedCard.Renderer.sortingOrder = 0;
                     selectedCard = null;
@@ -205,7 +231,8 @@ public class CardPlaceManager : MonoBehaviour
             }
 
             SetInactiveState();
-            GameManager.Instance.NextTurn();
+            UIManager.Instance.ShowStealExplanationGroup(false);
+            UIManager.Instance.ShowNextButton(true);
         }
     }
 
@@ -246,7 +273,8 @@ public class CardPlaceManager : MonoBehaviour
         {
             Debug.Log("Human placed all 4: resolve the turn.");
             SetInactiveState();
-            GameManager.Instance.RoundStart();
+            UIManager.Instance.ShowIntroText(false);
+            UIManager.Instance.ShowStartFirstRoundButton(true);
         }
     }
 

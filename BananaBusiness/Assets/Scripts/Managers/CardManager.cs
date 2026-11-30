@@ -9,12 +9,14 @@ public class CardManager : MonoBehaviour
     [Header("Card Prefabs")]
     [SerializeField] private Card trapPrefab;
     [SerializeField] private Card shufflePrefab;
+    [SerializeField] private Card bananaFakePrefab;
     [SerializeField] private Card crownPrefab;
     [SerializeField] private Transform cardParent;
 
     [SerializeField] private int crownAmount = 1;
-    [SerializeField] private int trapAmount = 35;
-    [SerializeField] private int shuffleAmount = 16;
+    [SerializeField] private int trapAmount = 10;
+    [SerializeField] private int shuffleAmount = 0;
+    [SerializeField] private int bananaFakeAmount = 15;
 
     private List<Card> deck;
 
@@ -55,6 +57,11 @@ public class CardManager : MonoBehaviour
         for (int i = 0; i < shuffleAmount; i++)
         {
             deck.Add(SpawnCard(shufflePrefab, CardType.Shuffle));
+        }
+
+        for (int i = 0; i < bananaFakeAmount; i++)
+        {
+            deck.Add(SpawnCard(bananaFakePrefab, CardType.BananaFake));
         }
 
         // Shuffle the deck before the round starts
@@ -113,10 +120,10 @@ public class CardManager : MonoBehaviour
             return;
         }
 
-        var eligibleSlots = activePlayer.PlaySlots.Where(slot => !slot.IsEmpty && slot.CardInSlot.CardType != CardType.Crown).ToList();
+        var eligibleSlots = activePlayer.PlaySlots.Where(slot => slot.IsEmpty || (slot.CardInSlot.CardType != CardType.Crown)).ToList();
         if (eligibleSlots.Count == 0)
         {
-            Debug.LogWarning("No eligible cards to swap.");
+            Debug.LogWarning("No eligible slots for drawing a card.");
             return;
         }
 
@@ -130,6 +137,9 @@ public class CardManager : MonoBehaviour
         }
         else
         {
+            UIManager.Instance.ShowTurnExplanationGroup(false);
+            UIManager.Instance.ShowDrawExplanationGroup(true);
+
             drawnCard.transform.SetParent(activePlayer.HandArea, false);
             drawnCard.transform.localPosition = Vector3.zero;
             drawnCard.transform.localScale = drawnCard.transform.localScale * CardPlaceManager.Instance.SizeMultiplier;
@@ -142,12 +152,31 @@ public class CardManager : MonoBehaviour
 
     public void SwapDrawnCard(Player activePlayer, PlaySlot slot)
     {
-        if (drawnCard == null || !activePlayer.PlaySlots.Contains(slot) || slot.IsEmpty || slot.CardInSlot.CardType == CardType.Crown)
+        if (drawnCard == null || !activePlayer.PlaySlots.Contains(slot) || slot.CardInSlot != null && slot.CardInSlot.CardType == CardType.Crown)
         {
-            Debug.LogWarning("That card cannot be swapped.");
+            Debug.LogWarning("That slot cannot be used.");
             return;
         }
 
+        // If the slot is empty, just place the card
+        if (slot.IsEmpty)
+        {
+            drawnCard.transform.localScale = slot.transform.localScale;
+            drawnCard.Renderer.sortingLayerName = "CardsInSlots";
+            slot.PlaceCard(drawnCard);
+            drawnCard.SetVisible(true);
+
+            if (activePlayer.IsCPU)
+            {
+                drawnCard.ShowCardBack();
+            }
+
+            activePlayer.Hand.Add(drawnCard);
+            drawnCard = null;
+            return;
+        }
+
+        // If the slot has a card, swap it
         Card oldCard = slot.CardInSlot;
         int index = activePlayer.Hand.IndexOf(oldCard);
         if (index < 0)
@@ -164,10 +193,26 @@ public class CardManager : MonoBehaviour
         slot.PlaceCard(drawnCard);
         drawnCard.SetVisible(true);
 
+        // Show card back for CPU players
+        if (activePlayer.IsCPU)
+        {
+            drawnCard.ShowCardBack();
+        }
+
         activePlayer.Hand[index] = drawnCard;
         drawnCard = null;
 
         Destroy(oldCard.gameObject); // Discard the replaced card.
+
+        UIManager.Instance.ShowMonkeyTextGroup(true);
+        UIManager.Instance.UpdateMonkeyText($"{activePlayer.name} drew and placed a card! Cards remaining in deck: " + CountDeck());
+
+        // Check if deck is empty after drawing
+        if (CountDeck() == 0)
+        {
+            Debug.Log("Deck is empty. Ending game...");
+            GameManager.Instance.EndGame();
+        }
 
         Debug.Log("Player " + name + " swapped a card.");
     }
@@ -175,7 +220,7 @@ public class CardManager : MonoBehaviour
     public void StealACard(Player activePlayer)
     {
         if(activePlayer.IsCPU){
-            List<Player> targets = GameManager.Instance.Players.Where(player => player != this && player.PlaySlots.Any(slot => !slot.IsEmpty)).ToList();
+            List<Player> targets = GameManager.Instance.Players.Where(player => player != activePlayer && player.PlaySlots.Any(slot => !slot.IsEmpty)).ToList();
             if (targets.Count == 0)
             {
                 Debug.LogWarning("No players have cards to steal.");
@@ -206,16 +251,24 @@ public class CardManager : MonoBehaviour
                 // Discard the trap
                 targetSlot.RemoveCard();
                 Destroy(targetCard.gameObject);
+                
+                // Update UI to show trap event
+                UIManager.Instance.ShowMonkeyTextGroup(true);
+                UIManager.Instance.UpdateMonkeyText($"{activePlayer.name} tried to steal a card from {target.name} but hit a trap and lost a life! ({activePlayer.Lives} remaining)");
             }
             else
             {
                 // Normal swap only if NOT a trap
                 SwapTwoCards(activePlayer, targetSlot, cpuSlot, target);
-                Debug.Log($"CPU {name} swapped a card with {target.name}.");
+                UIManager.Instance.ShowMonkeyTextGroup(true);
+                UIManager.Instance.UpdateMonkeyText($"{activePlayer.name} stole and swapped a card with {target.name}.");
             }
         }
         else
         {
+            UIManager.Instance.ShowTurnExplanationGroup(false);
+            UIManager.Instance.ShowStealExplanationGroup(true);
+
             Debug.Log("Human player is attempting to steal a card.");
             CardPlaceManager.Instance.SetStealingState();
         }
@@ -253,17 +306,24 @@ public class CardManager : MonoBehaviour
         activePlayer.Hand[ownIndex] = stealCard;
         target.Hand[targetIndex] = ownCard;
 
-        // Show stolen card front for the active player (if human), hide traded card
+        // Show stolen card front for human, back for CPU
         if (!activePlayer.IsCPU)
         {
             stealCard.ShowCardFront();
-            ownCard.SetVisible(false);
         }
         else
         {
-            // CPU player gets the card, so show back
             stealCard.ShowCardBack();
-            ownCard.SetVisible(false);
+        }
+
+        // Hide traded card or show back for CPU
+        if (!target.IsCPU)
+        {
+            ownCard.ShowCardFront();
+        }
+        else
+        {
+            ownCard.ShowCardBack();
         }
 
         Debug.Log("Player " + name + " swapped two cards.");

@@ -1,5 +1,4 @@
 using TMPro;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -8,7 +7,17 @@ public class UIManager : MonoBehaviour
 {
     public static UIManager Instance { get; private set; }
 
+    [SerializeField] private Transform introText;
+    [SerializeField] private Button startFirstRoundButton;
+
+    [SerializeField] private TMP_Text turnText;
+    [SerializeField] private Transform turnExplanationGroup;
+    [SerializeField] private Transform stealExplanationGroup;
+    [SerializeField] private Transform drawExplanationGroup;
     [SerializeField] private Button nextButton;
+    [SerializeField] private Transform monkeyTextGroup;
+    [SerializeField] private TMP_Text monkeyText;
+
     [SerializeField] private Transform endScreen;
     [SerializeField] private TMP_Text endText;
     [SerializeField] private Transform pauseScreen;
@@ -35,7 +44,13 @@ public class UIManager : MonoBehaviour
 
     private void Start()
     {
-        nextButton.gameObject.SetActive(false);
+        //introText.gameObject.SetActive(false);
+        startFirstRoundButton.gameObject.SetActive(false);
+        ShowRoundItems(false);
+        turnExplanationGroup.gameObject.SetActive(false);
+        stealExplanationGroup.gameObject.SetActive(false);
+        drawExplanationGroup.gameObject.SetActive(false);
+        monkeyTextGroup.gameObject.SetActive(false);
         endScreen.gameObject.SetActive(false);
         pauseScreen.gameObject.SetActive(false);
     }
@@ -55,9 +70,59 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    public void ShowIntroText(bool show)
+    {
+        introText.gameObject.SetActive(show);
+    }
+    
+    public void ShowStartFirstRoundButton(bool show)
+    {
+        startFirstRoundButton.gameObject.SetActive(show);
+    }
+
+    public void ShowRoundItems(bool show)
+    {
+        turnText.gameObject.SetActive(show);
+        ShowNextButton(show);
+    }
+    public void UpdateTurnItems(bool isPlayerTurn)
+    {
+        if (isPlayerTurn)
+        {
+            turnText.text = "Turn: You";
+            ShowTurnExplanationGroup(true);
+            ShowNextButton(false);
+        }
+        else
+        {
+            turnText.text = "Turn: CPU";
+            ShowNextButton(true);
+        }
+    }
     public void ShowNextButton(bool show)
     {
         nextButton.gameObject.SetActive(show);
+    }
+    public void ShowTurnExplanationGroup(bool show)
+    {
+        turnExplanationGroup.gameObject.SetActive(show);
+    }
+    public void ShowStealExplanationGroup(bool show)
+    {
+        stealExplanationGroup.gameObject.SetActive(show);
+    }
+    public void ShowDrawExplanationGroup(bool show)
+    {
+        drawExplanationGroup.gameObject.SetActive(show);
+    }
+
+    public void ShowMonkeyTextGroup(bool show)
+    {
+        monkeyTextGroup.gameObject.SetActive(show);
+    }
+    public void UpdateMonkeyText(string text)
+    {
+        monkeyText.text = text;
     }
 
     private void TriggerPause()
