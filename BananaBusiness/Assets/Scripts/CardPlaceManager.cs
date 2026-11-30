@@ -16,6 +16,7 @@ public class CardPlaceManager : MonoBehaviour
     private Card selectedCard;
     private bool beginPlacementActive = false;
     public bool cardPlacementActive = false;
+    public bool cardStealActive = false;
 
     private void Awake()
     {
@@ -82,6 +83,50 @@ public class CardPlaceManager : MonoBehaviour
                 TryPlace(slot, selectedCard);
             }
 
+            return;
+        }
+
+        if(cardStealActive)
+        {
+            if (slot != null && !humanPlayer.PlaySlots.Contains(slot) && !slot.IsEmpty)
+            {
+                // Player clicked on an opponent's card to steal
+                Debug.Log("Attempting to steal a card from slot: " + slot.name);
+                SelectCard(slot.CardInSlot);
+                return;
+            }
+
+            if (slot != null && selectedCard != null && humanPlayer.PlaySlots.Contains(slot) && !slot.IsEmpty)
+            {
+                // Player clicked on their own card to swap with
+                Player targetPlayer = GameManager.Instance.Players.FirstOrDefault(p => p.PlaySlots.Contains(slot.GetComponent<PlaySlot>() == slot ? slot : null));
+                
+                // Find which player owns the slot with the selectedCard
+                Player targetPlayerOwner = null;
+                foreach (Player player in players)
+                {
+                    if (player != humanPlayer && player.PlaySlots.Any(s => s.CardInSlot == selectedCard))
+                    {
+                        targetPlayerOwner = player;
+                        break;
+                    }
+                }
+
+                if (targetPlayerOwner != null)
+                {
+                    PlaySlot stealSlot = targetPlayerOwner.PlaySlots.First(s => s.CardInSlot == selectedCard);
+                    humanPlayer.SwapTwoCards(stealSlot, slot, targetPlayerOwner);
+                    
+                    selectedCard.transform.localScale = selectedCard.transform.localScale * (1 / sizeMultiplier);
+                    selectedCard.Renderer.sortingOrder = 0;
+                    selectedCard = null;
+                }
+
+                Debug.Log("Card steal swap complete.");
+                cardPlacementActive = false;
+                cardStealActive = false;
+                GameManager.Instance.NextTurn();
+            }
             return;
         }
 

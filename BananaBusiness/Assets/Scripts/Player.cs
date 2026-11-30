@@ -25,6 +25,8 @@ public class Player : MonoBehaviour, IPlayer
         if(GameManager.Instance.CurrentTurnPlayer != this) return;
 
         if (Keyboard.current != null && Keyboard.current.dKey.wasPressedThisFrame) DrawACard();
+
+        if (Keyboard.current != null && Keyboard.current.sKey.wasPressedThisFrame) StealACard();
     }
 
     public void AddtoHand(Card card)
@@ -143,26 +145,19 @@ public class Player : MonoBehaviour, IPlayer
 
     private void StealACard()
     {
-        List<Player> targets = GameManager.Instance.Players.Where(player => player != this && player.PlaySlots.Any(slot => !slot.IsEmpty)).ToList();
-
-        if (targets.Count == 0)
-        {
-            Debug.LogWarning("No players have cards to steal.");
-            return;
-        }
-
         if(isCPU){
+            List<Player> targets = GameManager.Instance.Players.Where(player => player != this && player.PlaySlots.Any(slot => !slot.IsEmpty)).ToList();
+
+            if (targets.Count == 0)
+            {
+                Debug.LogWarning("No players have cards to steal.");
+                return;
+            }
+
             Player target = targets[Random.Range(0, targets.Count)];
 
             var targetSlots = target.PlaySlots.Where(slot => !slot.IsEmpty).ToList();
             PlaySlot targetSlot = targetSlots[Random.Range(0, targetSlots.Count)];
-            Card stolenCard = targetSlot.CardInSlot;
-
-            if (stolenCard.CardType == CardType.Trap)
-            {
-                Debug.Log("CPU found a trap. Trap effect is not implemented yet.");
-                return;
-            }
 
             var eligibleSlots = PlaySlots.Where(slot => !slot.IsEmpty && slot.CardInSlot.CardType != CardType.Crown).ToList();
             if (eligibleSlots.Count == 0)
@@ -172,32 +167,57 @@ public class Player : MonoBehaviour, IPlayer
             }
 
             PlaySlot cpuSlot = eligibleSlots[Random.Range(0, eligibleSlots.Count)];
-            Card cpuCard = cpuSlot.CardInSlot;
 
-            int cpuIndex = hand.IndexOf(cpuCard);
-            int targetIndex = target.hand.IndexOf(stolenCard);
-            if (cpuIndex < 0 || targetIndex < 0)
-            {
-                Debug.LogError("A card in a slot is missing from its player's hand.");
-                return;
-            }
+            SwapTwoCards(targetSlot, cpuSlot, target);
 
-            Transform cpuParent = cpuCard.transform.parent;
-            Transform targetParent = stolenCard.transform.parent;
-
-            cpuSlot.RemoveCard();
-            targetSlot.RemoveCard();
-
-            stolenCard.transform.SetParent(cpuParent, true);
-            cpuCard.transform.SetParent(targetParent, true);
-
-            cpuSlot.PlaceCard(stolenCard);
-            targetSlot.PlaceCard(cpuCard);
-
-            hand[cpuIndex] = stolenCard;
-            target.hand[targetIndex] = cpuCard;
-
-            Debug.Log($"{name} swapped a card with {target.name}.");
+            Debug.Log($"CPU {name} swapped a card with {target.name}.");
         }
+        else
+        {
+            Debug.Log("Human player is attempting to steal a card.");
+            CardPlaceManager.Instance.cardPlacementActive = true;
+            CardPlaceManager.Instance.cardStealActive = true;
+        }
+    }
+
+    public void SwapTwoCards(PlaySlot stealSlot, PlaySlot ownSlot, Player target)
+    {
+        if (stealSlot == null || ownSlot == null || target == null) return;
+
+        Card stealCard = stealSlot.CardInSlot;
+        Card ownCard = ownSlot.CardInSlot;
+
+        if (stealCard == null || ownCard == null) return;
+
+        if (stealCard.CardType == CardType.Trap)
+        {
+            Debug.Log("CPU found a trap. Trap effect is not implemented yet.");
+            return;
+        }
+
+        int targetIndex = target.hand.IndexOf(stealCard);
+        int ownIndex = hand.IndexOf(ownCard);
+        if (ownIndex < 0 || targetIndex < 0)
+        {
+            Debug.LogError("Own card is missing from player's hand.");
+            return;
+        }
+
+        Transform stealParent = stealCard.transform.parent;
+        Transform ownParent = ownCard.transform.parent;
+
+        stealSlot.RemoveCard();
+        ownSlot.RemoveCard();
+
+        stealCard.transform.SetParent(ownParent, true);
+        ownCard.transform.SetParent(stealParent, true);
+
+        stealSlot.PlaceCard(ownCard);
+        ownSlot.PlaceCard(stealCard);
+
+        hand[ownIndex] = stealCard;
+        target.hand[targetIndex] = ownCard;
+
+        Debug.Log("Player " + name + " swapped two cards.");
     }
 }
