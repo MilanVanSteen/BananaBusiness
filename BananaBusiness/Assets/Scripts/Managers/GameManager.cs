@@ -85,9 +85,13 @@ public class GameManager : MonoBehaviour
 
             if (player.IsCPU)
             {
-                float endTime = Time.time + turnTime;
+                // float endTime = Time.time + turnTime;
 
-                while (!continueTurn && Time.time < endTime)
+                // while (!continueTurn && Time.time < endTime)
+                //     yield return null;
+                
+                UIManager.Instance.ShowNextButton(true);
+                while (!continueTurn)
                     yield return null;
             }
             else
@@ -103,7 +107,10 @@ public class GameManager : MonoBehaviour
 
     public void NextTurn()
     {
-        continueTurn = true;
+        if (CurrentTurnPlayer != null && CurrentTurnPlayer.IsCPU){
+            UIManager.Instance.ShowNextButton(false);
+            continueTurn = true;
+        }
     }
 
     private void Update()

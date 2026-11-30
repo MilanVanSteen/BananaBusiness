@@ -30,7 +30,6 @@ public class CardManager : MonoBehaviour
         }
         Instance = this;
     }
-
     private void OnDestroy()
     {
         if (Instance == this) Instance = null;

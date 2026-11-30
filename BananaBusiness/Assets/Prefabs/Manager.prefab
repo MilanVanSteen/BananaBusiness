@@ -42,6 +42,7 @@ GameObject:
   - component: {fileID: 2729561347885545585}
   - component: {fileID: 8536533226862261709}
   - component: {fileID: 1676775152124272265}
+  - component: {fileID: 4908649846348805640}
   m_Layer: 0
   m_Name: Manager
   m_TagString: Untagged
@@ -97,3 +98,16 @@ MonoBehaviour:
   crownAmount: 1
   trapAmount: 35
   shuffleAmount: 16
+--- !u!114 &4908649846348805640
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8372470752950872166}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d368479610eb56b438cba62d6eebdd2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIManager
+  nextButton: {fileID: 0}
