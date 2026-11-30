@@ -7,6 +7,4 @@ public interface IPlayer
     public bool HasInHand(Card card);
 
     public void StartTurn();
-
-    public void SwapDrawnCard(PlaySlot slot);
 }

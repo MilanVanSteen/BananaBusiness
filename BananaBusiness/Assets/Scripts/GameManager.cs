@@ -108,12 +108,7 @@ public class GameManager : MonoBehaviour
 
     private void Update()
     {
-        // if (CurrentPlayer != null && CurrentPlayer.IsCPU && Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
-        // {
-        //     NextTurn();
-        // }
-
-        if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
+        if (CurrentTurnPlayer != null && CurrentTurnPlayer.IsCPU && Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
         {
             NextTurn();
         }
@@ -134,6 +129,7 @@ public class GameManager : MonoBehaviour
                 handCards.RemoveAt(index);
 
                 player.AddtoHand(card);
+                card.transform.localScale = card.transform.localScale * 1.3f;
                 card.SetVisible(true);
             }
         }

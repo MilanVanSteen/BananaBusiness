@@ -18,6 +18,8 @@ public class CardManager : MonoBehaviour
 
     private List<Card> deck;
 
+    private Card drawnCard;
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -99,5 +101,151 @@ public class CardManager : MonoBehaviour
         Card card = deck[0];
         deck.RemoveAt(0);
         return card;
+    }
+
+    public void DrawACard(Player activePlayer)
+    {
+        if (activePlayer == null) return;
+        
+        if (drawnCard != null)
+        {
+            Debug.LogWarning("Choose a card to swap before drawing again.");
+            return;
+        }
+
+        var eligibleSlots = activePlayer.PlaySlots.Where(slot => !slot.IsEmpty && slot.CardInSlot.CardType != CardType.Crown).ToList();
+        if (eligibleSlots.Count == 0)
+        {
+            Debug.LogWarning("No eligible cards to swap.");
+            return;
+        }
+
+        drawnCard = DrawFromDeck();
+        if (drawnCard == null) return;
+
+        if (activePlayer.IsCPU)
+        {
+            PlaySlot slot = eligibleSlots[Random.Range(0, eligibleSlots.Count)];
+            SwapDrawnCard(activePlayer, slot);
+        }
+        else
+        {
+            drawnCard.transform.SetParent(activePlayer.HandArea, false);
+            drawnCard.transform.localPosition = Vector3.zero;
+            drawnCard.transform.localScale = drawnCard.transform.localScale * CardPlaceManager.Instance.SizeMultiplier;
+            drawnCard.SetVisible(true);
+
+            CardPlaceManager.Instance.cardPlacementActive = true;
+            Debug.Log("Choose one of your non-crown cards to replace.");
+        }
+    }
+
+    public void SwapDrawnCard(Player activePlayer, PlaySlot slot)
+    {
+        if (drawnCard == null || !activePlayer.PlaySlots.Contains(slot) || slot.IsEmpty || slot.CardInSlot.CardType == CardType.Crown)
+        {
+            Debug.LogWarning("That card cannot be swapped.");
+            return;
+        }
+
+        Card oldCard = slot.CardInSlot;
+        int index = activePlayer.Hand.IndexOf(oldCard);
+        if (index < 0)
+        {
+            Debug.LogError("The card in the slot is missing from the player's hand.");
+            return;
+        }
+
+        drawnCard.transform.SetParent(oldCard.transform.parent, true);
+        drawnCard.transform.localScale = oldCard.transform.localScale;
+        drawnCard.Renderer.sortingLayerName = oldCard.Renderer.sortingLayerName;
+
+        slot.RemoveCard();
+        slot.PlaceCard(drawnCard);
+        drawnCard.SetVisible(true);
+
+        activePlayer.Hand[index] = drawnCard;
+        drawnCard = null;
+
+        Destroy(oldCard.gameObject); // Discard the replaced card.
+
+        Debug.Log("Player " + name + " swapped a card.");
+    }
+
+    public void StealACard(Player activePlayer)
+    {
+        if(activePlayer.IsCPU){
+            List<Player> targets = GameManager.Instance.Players.Where(player => player != this && player.PlaySlots.Any(slot => !slot.IsEmpty)).ToList();
+            if (targets.Count == 0)
+            {
+                Debug.LogWarning("No players have cards to steal.");
+                return;
+            }
+
+            Player target = targets[Random.Range(0, targets.Count)];
+
+            var targetSlots = target.PlaySlots.Where(slot => !slot.IsEmpty).ToList();
+            PlaySlot targetSlot = targetSlots[Random.Range(0, targetSlots.Count)];
+
+            var eligibleSlots = activePlayer.PlaySlots.Where(slot => !slot.IsEmpty && slot.CardInSlot.CardType != CardType.Crown).ToList();
+            if (eligibleSlots.Count == 0)
+            {
+                Debug.LogWarning("CPU has no eligible card to swap.");
+                return;
+            }
+
+            PlaySlot cpuSlot = eligibleSlots[Random.Range(0, eligibleSlots.Count)];
+
+            SwapTwoCards(activePlayer, targetSlot, cpuSlot, target);
+
+            Debug.Log($"CPU {name} swapped a card with {target.name}.");
+        }
+        else
+        {
+            Debug.Log("Human player is attempting to steal a card.");
+            CardPlaceManager.Instance.cardPlacementActive = true;
+            CardPlaceManager.Instance.cardStealActive = true;
+        }
+    }
+
+    public void SwapTwoCards(Player activePlayer, PlaySlot stealSlot, PlaySlot ownSlot, Player target)
+    {
+        if (stealSlot == null || ownSlot == null || target == null) return;
+
+        Card stealCard = stealSlot.CardInSlot;
+        Card ownCard = ownSlot.CardInSlot;
+
+        if (stealCard == null || ownCard == null) return;
+
+        if (stealCard.CardType == CardType.Trap)
+        {
+            Debug.Log("CPU found a trap. Trap effect is not implemented yet.");
+            return;
+        }
+
+        int targetIndex = target.Hand.IndexOf(stealCard);
+        int ownIndex = activePlayer.Hand.IndexOf(ownCard);
+        if (ownIndex < 0 || targetIndex < 0)
+        {
+            Debug.LogError("Own card is missing from player's hand.");
+            return;
+        }
+
+        Transform stealParent = stealCard.transform.parent;
+        Transform ownParent = ownCard.transform.parent;
+
+        stealSlot.RemoveCard();
+        ownSlot.RemoveCard();
+
+        stealCard.transform.SetParent(ownParent, true);
+        ownCard.transform.SetParent(stealParent, true);
+
+        stealSlot.PlaceCard(ownCard);
+        ownSlot.PlaceCard(stealCard);
+
+        activePlayer.Hand[ownIndex] = stealCard;
+        target.Hand[targetIndex] = ownCard;
+
+        Debug.Log("Player " + name + " swapped two cards.");
     }
 }

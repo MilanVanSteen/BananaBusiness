@@ -71,7 +71,7 @@ public class CardPlaceManager : MonoBehaviour
         // Check if deck was clicked
         if (deck != null && hit2D.gameObject == deck)
         {
-            humanPlayer.DrawACard();
+            CardManager.Instance.DrawACard(humanPlayer);
             return;
         }
 
@@ -128,7 +128,7 @@ public class CardPlaceManager : MonoBehaviour
                 if (targetPlayerOwner != null)
                 {
                     PlaySlot stealSlot = targetPlayerOwner.PlaySlots.First(s => s.CardInSlot == selectedCard);
-                    humanPlayer.SwapTwoCards(stealSlot, slot, targetPlayerOwner);
+                    CardManager.Instance.SwapTwoCards(humanPlayer, stealSlot, slot, targetPlayerOwner);
                     
                     selectedCard.transform.localScale = selectedCard.transform.localScale * (1 / sizeMultiplier);
                     selectedCard.Renderer.sortingOrder = 0;
@@ -146,7 +146,7 @@ public class CardPlaceManager : MonoBehaviour
         if (GameManager.Instance.CurrentTurnPlayer != humanPlayer || !humanPlayer.HasDrawnCard) return;
         if (slot != null && humanPlayer.PlaySlots.Contains(slot) && !slot.IsEmpty && slot.CardInSlot.CardType != CardType.Crown)
         {
-            humanPlayer.SwapDrawnCard(slot);
+            CardManager.Instance.SwapDrawnCard(humanPlayer, slot);
             if (!humanPlayer.HasDrawnCard)
             {
                 cardPlacementActive = false;
@@ -204,6 +204,7 @@ public class CardPlaceManager : MonoBehaviour
 
         for (int i = 0; i < cards.Count && i < empty.Count; i++)
         {
+            cards[i].transform.localScale = empty[i].transform.localScale;
             empty[i].PlaceCard(cards[i]);
         }
         Debug.Log($"CPU {cpu.name} placed {Mathf.Min(cards.Count, empty.Count)} cards.");
