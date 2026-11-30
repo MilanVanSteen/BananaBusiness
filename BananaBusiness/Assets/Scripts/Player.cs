@@ -151,51 +151,53 @@ public class Player : MonoBehaviour, IPlayer
             return;
         }
 
-        Player target = targets[Random.Range(0, targets.Count)];
+        if(isCPU){
+            Player target = targets[Random.Range(0, targets.Count)];
 
-        var targetSlots = target.PlaySlots.Where(slot => !slot.IsEmpty).ToList();
-        PlaySlot targetSlot = targetSlots[Random.Range(0, targetSlots.Count)];
-        Card stolenCard = targetSlot.CardInSlot;
+            var targetSlots = target.PlaySlots.Where(slot => !slot.IsEmpty).ToList();
+            PlaySlot targetSlot = targetSlots[Random.Range(0, targetSlots.Count)];
+            Card stolenCard = targetSlot.CardInSlot;
 
-        if (stolenCard.CardType == CardType.Trap)
-        {
-            Debug.Log("CPU found a trap. Trap effect is not implemented yet.");
-            return;
+            if (stolenCard.CardType == CardType.Trap)
+            {
+                Debug.Log("CPU found a trap. Trap effect is not implemented yet.");
+                return;
+            }
+
+            var eligibleSlots = PlaySlots.Where(slot => !slot.IsEmpty && slot.CardInSlot.CardType != CardType.Crown).ToList();
+            if (eligibleSlots.Count == 0)
+            {
+                Debug.LogWarning("CPU has no eligible card to swap.");
+                return;
+            }
+
+            PlaySlot cpuSlot = eligibleSlots[Random.Range(0, eligibleSlots.Count)];
+            Card cpuCard = cpuSlot.CardInSlot;
+
+            int cpuIndex = hand.IndexOf(cpuCard);
+            int targetIndex = target.hand.IndexOf(stolenCard);
+            if (cpuIndex < 0 || targetIndex < 0)
+            {
+                Debug.LogError("A card in a slot is missing from its player's hand.");
+                return;
+            }
+
+            Transform cpuParent = cpuCard.transform.parent;
+            Transform targetParent = stolenCard.transform.parent;
+
+            cpuSlot.RemoveCard();
+            targetSlot.RemoveCard();
+
+            stolenCard.transform.SetParent(cpuParent, true);
+            cpuCard.transform.SetParent(targetParent, true);
+
+            cpuSlot.PlaceCard(stolenCard);
+            targetSlot.PlaceCard(cpuCard);
+
+            hand[cpuIndex] = stolenCard;
+            target.hand[targetIndex] = cpuCard;
+
+            Debug.Log($"{name} swapped a card with {target.name}.");
         }
-
-        var eligibleSlots = PlaySlots.Where(slot => !slot.IsEmpty && slot.CardInSlot.CardType != CardType.Crown).ToList();
-        if (eligibleSlots.Count == 0)
-        {
-            Debug.LogWarning("CPU has no eligible card to swap.");
-            return;
-        }
-
-        PlaySlot cpuSlot = eligibleSlots[Random.Range(0, eligibleSlots.Count)];
-        Card cpuCard = cpuSlot.CardInSlot;
-
-        int cpuIndex = hand.IndexOf(cpuCard);
-        int targetIndex = target.hand.IndexOf(stolenCard);
-        if (cpuIndex < 0 || targetIndex < 0)
-        {
-            Debug.LogError("A card in a slot is missing from its player's hand.");
-            return;
-        }
-
-        Transform cpuParent = cpuCard.transform.parent;
-        Transform targetParent = stolenCard.transform.parent;
-
-        cpuSlot.RemoveCard();
-        targetSlot.RemoveCard();
-
-        stolenCard.transform.SetParent(cpuParent, true);
-        cpuCard.transform.SetParent(targetParent, true);
-
-        cpuSlot.PlaceCard(stolenCard);
-        targetSlot.PlaceCard(cpuCard);
-
-        hand[cpuIndex] = stolenCard;
-        target.hand[targetIndex] = cpuCard;
-
-        Debug.Log($"{name} swapped a card with {target.name}.");
     }
 }
