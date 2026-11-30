@@ -15,9 +15,7 @@ public class CardPlaceManager : MonoBehaviour
     private List<Player> players;
     private Player humanPlayer;
     private Card selectedCard;
-    private bool beginPlacementActive = false;
-    public bool cardPlacementActive = false;
-    public bool cardStealActive = false;
+    private GameState currentState = GameState.Inactive;
 
     private void Awake()
     {
@@ -46,112 +44,143 @@ public class CardPlaceManager : MonoBehaviour
             if (player.IsCPU) PlaceCPUCards(player);
         }
         
-        cardPlacementActive = true;
-        beginPlacementActive = true;
+        SetState(GameState.InitialPlacement);
     }
+
+    private void SetState(GameState newState)
+    {
+        if (currentState == newState) return;
+        currentState = newState;
+        Debug.Log($"CardPlaceManager state: {currentState}");
+    }
+
+    public void SetDrawingState() => SetState(GameState.CardDraw);
+    public void SetSwappingState() => SetState(GameState.CardSwap);
+    public void SetStealingState() => SetState(GameState.CardSteal);
+    public void SetInactiveState() => SetState(GameState.Inactive);
 
     private void Update()
     {
-        if(!cardPlacementActive) return;
-        if (humanPlayer == null) return;
+        if (currentState == GameState.Inactive || humanPlayer == null) return;
         if (Mouse.current == null || !Mouse.current.leftButton.wasPressedThisFrame) return;
 
         Vector2 screenPos = Mouse.current.position.ReadValue();
         Vector2 worldPos = cam.ScreenToWorldPoint(screenPos);
         Collider2D hit2D = Physics2D.OverlapPoint(worldPos);
 
-        if (hit2D == null)
-        {
-            Debug.Log($"No 2D collider at {worldPos}");
-            return;
-        }
+        if (hit2D == null) return;
 
-        Debug.Log($"Hit: {hit2D.name}");
+        HandleMouseClick(hit2D);
+    }
 
-        // Check if deck was clicked
-        if (deck != null && hit2D.gameObject == deck)
-        {
-            CardManager.Instance.DrawACard(humanPlayer);
-            return;
-        }
-
+    private void HandleMouseClick(Collider2D hit2D)
+    {
         Card card = hit2D.GetComponentInParent<Card>();
         PlaySlot slot = card != null ? card.Slot : hit2D.GetComponentInParent<PlaySlot>();
 
-        if(beginPlacementActive)
+        switch (currentState)
         {
-            if (card != null && humanPlayer.HasInHand(card) && !card.IsPlaced)
-            {
-                SelectCard(card);
-                return;
-            }
+            case GameState.InitialPlacement:
+                HandleInitialPlacementClick(card, slot);
+                break;
+            case GameState.CardDraw:
+                HandleDrawingClick(hit2D);
+                break;
+            case GameState.CardSwap:
+                HandleSwappingClick(slot);
+                break;
+            case GameState.CardSteal:
+                HandleStealingClick(card, slot);
+                break;
+        }
+    }
 
-            if (slot != null && selectedCard != null && humanPlayer.PlaySlots.Contains(slot))
-            {
-                TryPlace(slot, selectedCard);
-            }
-
+    private void HandleInitialPlacementClick(Card card, PlaySlot slot)
+    {
+        if (card != null && humanPlayer.HasInHand(card) && !card.IsPlaced)
+        {
+            SelectCard(card);
             return;
         }
 
-        if(cardStealActive)
+        if (slot != null && selectedCard != null && humanPlayer.PlaySlots.Contains(slot))
         {
-            if (slot != null && !humanPlayer.PlaySlots.Contains(slot) && !slot.IsEmpty)
+            TryPlace(slot, selectedCard);
+        }
+    }
+
+    private void HandleDrawingClick(Collider2D hit2D)
+    {
+        if (deck != null && hit2D.gameObject == deck)
+        {
+            Debug.Log("Deck clicked, drawing card...");
+            CardManager.Instance.DrawACard(humanPlayer);
+            if (CardManager.Instance.HasDrawnCard)
             {
-                // Player clicked on an opponent's card to steal
-                Debug.Log("Attempting to steal a card from slot: " + slot.name);
-                SelectCard(slot.CardInSlot);
-                return;
+                Debug.Log("Card drawn successfully, entering swap phase.");
+                SetState(GameState.CardSwap);
             }
+        }
+        else
+        {
+            Debug.LogWarning("You must click the DECK to draw a card first!");
+        }
+    }
 
-            if (slot != null && selectedCard != null && humanPlayer.PlaySlots.Contains(slot) && !slot.IsEmpty)
-            {
-                if(slot.CardInSlot.CardType != CardType.Crown)
-                {
-                    Debug.Log("Attempting to swap with a non-crown card. Can't.");
-                }
-                
-                // Player clicked on their own card to swap with
-                Player targetPlayer = GameManager.Instance.Players.FirstOrDefault(p => p.PlaySlots.Contains(slot.GetComponent<PlaySlot>() == slot ? slot : null));
-                
-                // Find which player owns the slot with the selectedCard
-                Player targetPlayerOwner = null;
-                foreach (Player player in players)
-                {
-                    if (player != humanPlayer && player.PlaySlots.Any(s => s.CardInSlot == selectedCard))
-                    {
-                        targetPlayerOwner = player;
-                        break;
-                    }
-                }
+    private void HandleSwappingClick(PlaySlot slot)
+    {        
+        if (!CardManager.Instance.HasDrawnCard || GameManager.Instance.CurrentTurnPlayer != humanPlayer || slot == null || !humanPlayer.PlaySlots.Contains(slot) || slot.IsEmpty || slot.CardInSlot.CardType == CardType.Crown)
+        {
+            Debug.LogWarning("No card has been drawn yet! You must draw a card first by clicking the DECK. Or it is not your turn.");
+            return;
+        }
+        
+        CardManager.Instance.SwapDrawnCard(humanPlayer, slot);
+        if (!CardManager.Instance.HasDrawnCard)
+        {
+            SetInactiveState();
+            GameManager.Instance.NextTurn();
+        }
+    }
 
-                if (targetPlayerOwner != null)
-                {
-                    PlaySlot stealSlot = targetPlayerOwner.PlaySlots.First(s => s.CardInSlot == selectedCard);
-                    CardManager.Instance.SwapTwoCards(humanPlayer, stealSlot, slot, targetPlayerOwner);
-                    
-                    selectedCard.transform.localScale = selectedCard.transform.localScale * (1 / sizeMultiplier);
-                    selectedCard.Renderer.sortingOrder = 0;
-                    selectedCard = null;
-                }
-
-                Debug.Log("Card steal swap complete.");
-                cardPlacementActive = false;
-                cardStealActive = false;
-                GameManager.Instance.NextTurn();
-            }
+    private void HandleStealingClick(Card card, PlaySlot slot)
+    {
+        if (slot != null && !humanPlayer.PlaySlots.Contains(slot) && !slot.IsEmpty)
+        {
+            SelectCard(slot.CardInSlot);
             return;
         }
 
-        if (GameManager.Instance.CurrentTurnPlayer != humanPlayer || !humanPlayer.HasDrawnCard) return;
-        if (slot != null && humanPlayer.PlaySlots.Contains(slot) && !slot.IsEmpty && slot.CardInSlot.CardType != CardType.Crown)
+        if (slot != null && selectedCard != null && humanPlayer.PlaySlots.Contains(slot) && !slot.IsEmpty)
         {
-            CardManager.Instance.SwapDrawnCard(humanPlayer, slot);
-            if (!humanPlayer.HasDrawnCard)
+            if (slot.CardInSlot.CardType == CardType.Crown)
             {
-                cardPlacementActive = false;
-                GameManager.Instance.NextTurn();
+                Debug.LogWarning("Cannot swap with a crown card.");
+                return;
             }
+
+            Player targetPlayerOwner = null;
+            foreach (Player player in players)
+            {
+                if (player != humanPlayer && player.PlaySlots.Any(s => s.CardInSlot == selectedCard))
+                {
+                    targetPlayerOwner = player;
+                    break;
+                }
+            }
+
+            if (targetPlayerOwner != null)
+            {
+                PlaySlot stealSlot = targetPlayerOwner.PlaySlots.First(s => s.CardInSlot == selectedCard);
+                CardManager.Instance.SwapTwoCards(humanPlayer, stealSlot, slot, targetPlayerOwner);
+
+                selectedCard.transform.localScale = selectedCard.transform.localScale * (1 / sizeMultiplier);
+                selectedCard.Renderer.sortingOrder = 0;
+                selectedCard = null;
+            }
+
+            SetInactiveState();
+            GameManager.Instance.NextTurn();
         }
     }
 
@@ -191,8 +220,7 @@ public class CardPlaceManager : MonoBehaviour
         if (AllPlaced(humanPlayer))
         {
             Debug.Log("Human placed all 4: resolve the turn.");
-            cardPlacementActive = false;
-            beginPlacementActive = false;
+            SetInactiveState();
             GameManager.Instance.RoundStart();
         }
     }

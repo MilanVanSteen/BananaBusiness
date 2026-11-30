@@ -16,9 +16,6 @@ public class Player : MonoBehaviour, IPlayer
     
     [SerializeField] private bool isCPU;
     public bool IsCPU => isCPU;
-
-    private Card drawnCard;
-    public bool HasDrawnCard => drawnCard != null;
     
     private void Update()
     {
@@ -71,6 +68,8 @@ public class Player : MonoBehaviour, IPlayer
             
             return;
         }
+
+        CardPlaceManager.Instance.SetDrawingState();
 
         Debug.Log("Player " + name + " is starting their turn.");
         // Add logic for starting the player's turn here

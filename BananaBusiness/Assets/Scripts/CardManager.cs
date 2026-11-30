@@ -19,6 +19,7 @@ public class CardManager : MonoBehaviour
     private List<Card> deck;
 
     private Card drawnCard;
+    public bool HasDrawnCard => drawnCard != null;
 
     private void Awake()
     {
@@ -135,7 +136,7 @@ public class CardManager : MonoBehaviour
             drawnCard.transform.localScale = drawnCard.transform.localScale * CardPlaceManager.Instance.SizeMultiplier;
             drawnCard.SetVisible(true);
 
-            CardPlaceManager.Instance.cardPlacementActive = true;
+            CardPlaceManager.Instance.SetDrawingState();
             Debug.Log("Choose one of your non-crown cards to replace.");
         }
     }
@@ -203,8 +204,7 @@ public class CardManager : MonoBehaviour
         else
         {
             Debug.Log("Human player is attempting to steal a card.");
-            CardPlaceManager.Instance.cardPlacementActive = true;
-            CardPlaceManager.Instance.cardStealActive = true;
+            CardPlaceManager.Instance.SetStealingState();
         }
     }
 
