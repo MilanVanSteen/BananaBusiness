@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Unity.VisualScripting;
 using UnityEngine;
 using Random = System.Random;
 
@@ -19,6 +20,7 @@ public class GameManager : MonoBehaviour
 
     private List<Card> deck;
     private List<Player> players;
+    public List<Player> Players => players;
 
     private void Awake()
     {
@@ -70,12 +72,16 @@ public class GameManager : MonoBehaviour
         //Cards randomly fill hands, 4 for each player
         FillHands(handCards);
 
-        CardPlaceManager.Instance.BeginPlacement(players);
+        CardPlaceManager.Instance.BeginPlacement();
     }
 
     public void RoundStart()
     {
-        // Logic to start the round goes here
+        for (int i = 0; i < players.Count; i++)
+        {
+            Debug.Log("Starting turn for player: " + players[i].name);
+            players[i].StartTurn();
+        }
     }
 
     private void CreateDeck()
@@ -158,5 +164,18 @@ public class GameManager : MonoBehaviour
         {
             Debug.Log(string.Join(", ", player.Hand.Select(card => card.cardType.ToString())));
         }
+    }
+
+    public Card DrawFromDeck()
+    {
+        if (deck.Count == 0)
+        {
+            Debug.LogWarning("The deck is empty.");
+            return null;
+        }
+
+        Card card = deck[0];
+        deck.RemoveAt(0);
+        return card;
     }
 }

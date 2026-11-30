@@ -13,6 +13,7 @@ public class CardPlaceManager : MonoBehaviour
     private List<Player> players;
     private Player humanPlayer;
     private Card selectedCard;
+    private bool cardPlacementActive = false;
 
     private void Awake()
     {
@@ -29,19 +30,22 @@ public class CardPlaceManager : MonoBehaviour
         if (Instance == this) Instance = null;
     }
 
-    public void BeginPlacement(List<Player> allPlayers)
+    public void BeginPlacement()
     {
-        players = allPlayers;
+        players = GameManager.Instance.Players;
         if (cam == null) cam = Camera.main;
 
         humanPlayer = players.FirstOrDefault(p => !p.IsCPU);
 
         foreach (Player player in players)
             if (player.IsCPU) PlaceCPUCards(player);
+        
+        cardPlacementActive = true;
     }
 
     private void Update()
     {
+        if(cardPlacementActive != true) return;
         if (humanPlayer == null) return;
         if (Mouse.current == null || !Mouse.current.leftButton.wasPressedThisFrame) return;
 
@@ -98,6 +102,7 @@ public class CardPlaceManager : MonoBehaviour
         if (AllPlaced(humanPlayer))
         {
             Debug.Log("Human placed all 4: resolve the turn.");
+            cardPlacementActive = false;
             GameManager.Instance.RoundStart();
         }
     }

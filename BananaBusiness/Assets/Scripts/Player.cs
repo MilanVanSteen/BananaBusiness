@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
+using System.Linq;
 
 public class Player : MonoBehaviour, IPlayer
 {
@@ -14,6 +15,10 @@ public class Player : MonoBehaviour, IPlayer
     
     [SerializeField] private bool isCPU;
     public bool IsCPU => isCPU;
+
+    private Card drawnCard;
+    public bool HasDrawnCard => drawnCard != null;
+
 
     public void AddtoHand(Card card)
     {
@@ -45,4 +50,140 @@ public class Player : MonoBehaviour, IPlayer
     }
 
     public bool HasInHand(Card card) => hand.Contains(card);
+
+    public void StartTurn()
+    {
+        if (isCPU)
+        {
+            if (Random.Range(0, 2) == 0)
+                DrawACard();
+            else
+                StealACard();
+
+            return;
+        }
+
+
+        Debug.Log("Player " + name + " is starting their turn.");
+        // Add logic for starting the player's turn here
+    }
+
+    private void DrawACard()
+    {
+        if (drawnCard != null)
+        {
+            Debug.LogWarning("Choose a card to swap before drawing again.");
+            return;
+        }
+
+        var eligibleSlots = PlaySlots.Where(slot => !slot.IsEmpty && slot.CardInSlot.CardType != CardType.Crown).ToList();
+        if (eligibleSlots.Count == 0)
+        {
+            Debug.LogWarning("No eligible cards to swap.");
+            return;
+        }
+
+        drawnCard = GameManager.Instance.DrawFromDeck();
+        if (drawnCard == null) return;
+
+        if (isCPU)
+        {
+            PlaySlot slot = eligibleSlots[Random.Range(0, eligibleSlots.Count)];
+            SwapDrawnCard(slot);
+        }
+        else
+        {
+            Debug.Log("Choose one of your non-crown cards to replace.");
+        }
+    }
+
+    public void SwapDrawnCard(PlaySlot slot)
+    {
+        if (drawnCard == null || !PlaySlots.Contains(slot) || slot.IsEmpty || slot.CardInSlot.CardType == CardType.Crown)
+        {
+            Debug.LogWarning("That card cannot be swapped.");
+            return;
+        }
+
+        Card oldCard = slot.CardInSlot;
+        int index = hand.IndexOf(oldCard);
+        if (index < 0)
+        {
+            Debug.LogError("The card in the slot is missing from the player's hand.");
+            return;
+        }
+
+        drawnCard.transform.SetParent(oldCard.transform.parent, true);
+        drawnCard.transform.localScale = oldCard.transform.localScale;
+        drawnCard.Renderer.sortingLayerName = oldCard.Renderer.sortingLayerName;
+
+        slot.RemoveCard();
+        slot.PlaceCard(drawnCard);
+        drawnCard.SetVisible(true);
+
+        hand[index] = drawnCard;
+        drawnCard = null;
+
+        Destroy(oldCard.gameObject); // Discard the replaced card.
+
+        Debug.Log("Player " + name + " swapped a card.");
+    }
+
+    private void StealACard()
+    {
+        List<Player> targets = GameManager.Instance.Players.Where(player => player != this && player.PlaySlots.Any(slot => !slot.IsEmpty)).ToList();
+
+        if (targets.Count == 0)
+        {
+            Debug.LogWarning("No players have cards to steal.");
+            return;
+        }
+
+        Player target = targets[Random.Range(0, targets.Count)];
+
+        var targetSlots = target.PlaySlots.Where(slot => !slot.IsEmpty).ToList();
+        PlaySlot targetSlot = targetSlots[Random.Range(0, targetSlots.Count)];
+        Card stolenCard = targetSlot.CardInSlot;
+
+        if (stolenCard.CardType == CardType.Trap)
+        {
+            Debug.Log("CPU found a trap. Trap effect is not implemented yet.");
+            return;
+        }
+
+        var eligibleSlots = PlaySlots.Where(slot => !slot.IsEmpty && slot.CardInSlot.CardType != CardType.Crown).ToList();
+        if (eligibleSlots.Count == 0)
+        {
+            Debug.LogWarning("CPU has no eligible card to swap.");
+            return;
+        }
+
+        PlaySlot cpuSlot = eligibleSlots[Random.Range(0, eligibleSlots.Count)];
+        Card cpuCard = cpuSlot.CardInSlot;
+
+        int cpuIndex = hand.IndexOf(cpuCard);
+        int targetIndex = target.hand.IndexOf(stolenCard);
+        if (cpuIndex < 0 || targetIndex < 0)
+        {
+            Debug.LogError("A card in a slot is missing from its player's hand.");
+            return;
+        }
+
+        Transform cpuParent = cpuCard.transform.parent;
+        Transform targetParent = stolenCard.transform.parent;
+
+        cpuSlot.RemoveCard();
+        targetSlot.RemoveCard();
+
+        stolenCard.transform.SetParent(cpuParent, true);
+        cpuCard.transform.SetParent(targetParent, true);
+
+        cpuSlot.PlaceCard(stolenCard);
+        targetSlot.PlaceCard(cpuCard);
+
+        hand[cpuIndex] = stolenCard;
+        target.hand[targetIndex] = cpuCard;
+
+        Debug.Log($"{name} swapped a card with {target.name}.");
+    }
 }
