@@ -182,11 +182,26 @@ public class CardPlaceManager : MonoBehaviour
             if (targetPlayerOwner != null)
             {
                 PlaySlot stealSlot = targetPlayerOwner.PlaySlots.First(s => s.CardInSlot == selectedCard);
-                CardManager.Instance.SwapTwoCards(humanPlayer, stealSlot, slot, targetPlayerOwner);
-
-                selectedCard.transform.localScale = selectedCard.transform.localScale * (1 / sizeMultiplier);
-                selectedCard.Renderer.sortingOrder = 0;
-                selectedCard = null;
+                
+                // Check if the card being stolen is a trap
+                Card cardToSteal = stealSlot.CardInSlot;
+                if (cardToSteal.CardType == CardType.Trap)
+                {
+                    Debug.Log($"Trap found! {humanPlayer.name} loses a life!");
+                    humanPlayer.LoseLife();
+                    
+                    // Discard the trap
+                    stealSlot.RemoveCard();
+                    Destroy(cardToSteal.gameObject);
+                }
+                else
+                {
+                    // Normal swap only happens if NOT a trap
+                    CardManager.Instance.SwapTwoCards(humanPlayer, stealSlot, slot, targetPlayerOwner);
+                    selectedCard.transform.localScale = selectedCard.transform.localScale * (1 / sizeMultiplier);
+                    selectedCard.Renderer.sortingOrder = 0;
+                    selectedCard = null;
+                }
             }
 
             SetInactiveState();

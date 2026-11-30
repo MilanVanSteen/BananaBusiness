@@ -196,9 +196,23 @@ public class CardManager : MonoBehaviour
 
             PlaySlot cpuSlot = eligibleSlots[Random.Range(0, eligibleSlots.Count)];
 
-            SwapTwoCards(activePlayer, targetSlot, cpuSlot, target);
-
-            Debug.Log($"CPU {name} swapped a card with {target.name}.");
+            // Check if the target card is a trap
+            Card targetCard = targetSlot.CardInSlot;
+            if (targetCard.CardType == CardType.Trap)
+            {
+                Debug.Log($"Trap found! {activePlayer.name} loses a life!");
+                activePlayer.LoseLife();
+                
+                // Discard the trap
+                targetSlot.RemoveCard();
+                Destroy(targetCard.gameObject);
+            }
+            else
+            {
+                // Normal swap only if NOT a trap
+                SwapTwoCards(activePlayer, targetSlot, cpuSlot, target);
+                Debug.Log($"CPU {name} swapped a card with {target.name}.");
+            }
         }
         else
         {
@@ -215,12 +229,6 @@ public class CardManager : MonoBehaviour
         Card ownCard = ownSlot.CardInSlot;
 
         if (stealCard == null || ownCard == null) return;
-
-        if (stealCard.CardType == CardType.Trap)
-        {
-            Debug.Log("CPU found a trap. Trap effect is not implemented yet.");
-            return;
-        }
 
         int targetIndex = target.Hand.IndexOf(stealCard);
         int ownIndex = activePlayer.Hand.IndexOf(ownCard);
@@ -244,6 +252,19 @@ public class CardManager : MonoBehaviour
 
         activePlayer.Hand[ownIndex] = stealCard;
         target.Hand[targetIndex] = ownCard;
+
+        // Show stolen card front for the active player (if human), hide traded card
+        if (!activePlayer.IsCPU)
+        {
+            stealCard.ShowCardFront();
+            ownCard.SetVisible(false);
+        }
+        else
+        {
+            // CPU player gets the card, so show back
+            stealCard.ShowCardBack();
+            ownCard.SetVisible(false);
+        }
 
         Debug.Log("Player " + name + " swapped two cards.");
     }

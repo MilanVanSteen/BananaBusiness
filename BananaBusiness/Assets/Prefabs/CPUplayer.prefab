@@ -138,7 +138,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 37fa671e2d702474685d74f02fb76350, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlaySlot
-  cardInSlot: {fileID: 0}
 --- !u!212 &1631162352924578760
 SpriteRenderer:
   serializedVersion: 3
@@ -188,7 +187,7 @@ SpriteRenderer:
   m_SortingLayer: 1
   m_SortingOrder: 1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 3620601266380096411, guid: 40eb011099a26a44da5b52459d182ca3, type: 3}
+  m_Sprite: {fileID: -600706539390485805, guid: 2988b34ff954db24d91a97798faa49e7, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -302,6 +301,7 @@ MonoBehaviour:
   - {fileID: 3868304800125719592}
   handArea: {fileID: 1626644876651148885}
   isCPU: 1
+  startingLives: 3
 --- !u!1 &4611316187660352605
 GameObject:
   m_ObjectHideFlags: 0
@@ -412,7 +412,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 37fa671e2d702474685d74f02fb76350, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlaySlot
-  cardInSlot: {fileID: 0}
 --- !u!212 &5955345724925665957
 SpriteRenderer:
   serializedVersion: 3
@@ -462,7 +461,7 @@ SpriteRenderer:
   m_SortingLayer: 1
   m_SortingOrder: 1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 3620601266380096411, guid: 40eb011099a26a44da5b52459d182ca3, type: 3}
+  m_Sprite: {fileID: -600706539390485805, guid: 2988b34ff954db24d91a97798faa49e7, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -565,7 +564,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 37fa671e2d702474685d74f02fb76350, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlaySlot
-  cardInSlot: {fileID: 0}
 --- !u!212 &5549462453522649673
 SpriteRenderer:
   serializedVersion: 3
@@ -615,7 +613,7 @@ SpriteRenderer:
   m_SortingLayer: 1
   m_SortingOrder: 1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 3620601266380096411, guid: 40eb011099a26a44da5b52459d182ca3, type: 3}
+  m_Sprite: {fileID: -600706539390485805, guid: 2988b34ff954db24d91a97798faa49e7, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -810,7 +808,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 37fa671e2d702474685d74f02fb76350, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlaySlot
-  cardInSlot: {fileID: 0}
 --- !u!212 &1881406928585196988
 SpriteRenderer:
   serializedVersion: 3
@@ -860,7 +857,7 @@ SpriteRenderer:
   m_SortingLayer: 1
   m_SortingOrder: 1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 3620601266380096411, guid: 40eb011099a26a44da5b52459d182ca3, type: 3}
+  m_Sprite: {fileID: -600706539390485805, guid: 2988b34ff954db24d91a97798faa49e7, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

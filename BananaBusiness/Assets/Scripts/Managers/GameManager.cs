@@ -158,10 +158,11 @@ public class GameManager : MonoBehaviour
             Destroy(card.gameObject);
         }
         
-        // Clear hands
+        // Clear hands and reset lives
         foreach (Player player in players)
         {
             player.ClearHand();
+            player.ResetLives();
         }
 
         // Clear all playslots
@@ -176,9 +177,14 @@ public class GameManager : MonoBehaviour
 
     public void NextTurn()
     {
-        if (CurrentTurnPlayer != null && CurrentTurnPlayer.IsCPU){
+        if (CurrentTurnPlayer != null)
+        {
             UIManager.Instance.ShowNextButton(false);
             continueTurn = true;
+        }
+        else
+        {
+            Debug.LogWarning("No current turn player set.");
         }
     }
 

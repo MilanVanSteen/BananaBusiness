@@ -16,7 +16,16 @@ public class Player : MonoBehaviour, IPlayer
     
     [SerializeField] private bool isCPU;
     public bool IsCPU => isCPU;
+
+    [SerializeField] private int startingLives = 3;
+    private int lives;
+    public int Lives => lives;
+    public bool IsAlive => lives > 0;
     
+    private void Awake()
+    {
+        lives = startingLives;
+    }
     private void Update()
     {
         if(GameManager.Instance.CurrentTurnPlayer != this) return;
@@ -33,20 +42,26 @@ public class Player : MonoBehaviour, IPlayer
         {
             hand = new List<Card>();
         }
-        // else
-        // {
-        //     hand.Clear();
-        // }
 
         hand.Add(card);
 
-        card.Renderer.sortingLayerName = "CardsInHands"; // Temporary for all including CPU
+        card.Renderer.sortingLayerName = "CardsInHands";
 
         if(handArea != null){
             card.transform.SetParent(handArea, false);
             card.transform.localPosition = new Vector3((hand.Count - 1) * 2f, 0f, 0f);
             card.transform.localRotation = Quaternion.identity;
             card.Renderer.sortingLayerName = "CardsInHands";
+            
+            // Show card back for CPU, card front for human player
+            if (isCPU)
+            {
+                card.ShowCardBack();
+            }
+            else
+            {
+                card.ShowCardFront();
+            }
         }
     }
 
@@ -57,6 +72,22 @@ public class Player : MonoBehaviour, IPlayer
     }
 
     public bool HasInHand(Card card) => hand.Contains(card);
+
+    public void LoseLife()
+    {
+        lives--;
+        Debug.Log($"Player {name} lost a life! Lives remaining: {lives}");
+        
+        if (lives <= 0)
+        {
+            Debug.Log($"Player {name} is out of the game!");
+        }
+    }
+
+    public void ResetLives()
+    {
+        lives = startingLives;
+    }
 
     public void StartTurn()
     {

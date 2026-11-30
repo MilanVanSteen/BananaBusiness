@@ -23,4 +23,14 @@ public class Card : MonoBehaviour
     {
         gameObject.SetActive(visible);
     }
+
+    public void ShowCardFront()
+    {
+        if (renderer != null) renderer.sprite = cardFrontImage;
+    }
+
+    public void ShowCardBack()
+    {
+        if (renderer != null) renderer.sprite = cardBackImage;
+    }
 }
