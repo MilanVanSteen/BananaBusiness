@@ -117,7 +117,6 @@ public class CardPlaceManager : MonoBehaviour
             CardManager.Instance.DrawACard(humanPlayer);
             if (CardManager.Instance.HasDrawnCard)
             {
-                Debug.Log("Card drawn successfully, entering swap phase.");
                 SetState(GameState.CardSwap);
             }
         }
@@ -236,16 +235,6 @@ public class CardPlaceManager : MonoBehaviour
             empty[i].PlaceCard(cards[i]);
         }
         Debug.Log($"CPU {cpu.name} placed {Mathf.Min(cards.Count, empty.Count)} cards.");
-        
-        // // Old system for CPU players, automatically place cards in empty play slots
-        // for (int i = 0; i < cpu.PlaySlots.Count && i < cpu.Hand.Count; i++)
-        // {
-        //     if (cpu.PlaySlots[i].IsEmpty)
-        //     {
-        //         cpu.PlaySlots[i].PlaceCard(cpu.Hand[i]);
-        //     }
-        // }
-        // Debug.Log("CPU placed all cards.");
     }
 
     private bool AllPlaced(Player p) => p.PlaySlots.All(s => !s.IsEmpty);
