@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2729561347885545585}
   - component: {fileID: 8536533226862261709}
+  - component: {fileID: 1676775152124272265}
   m_Layer: 0
   m_Name: Manager
   m_TagString: Untagged
@@ -44,6 +45,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 05acd6dd2683de442bdbc8615228f72f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Deck
+  turnTime: 3
+--- !u!114 &1676775152124272265
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8372470752950872166}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5045aa2e41cdfb44adce2a3a771ea85, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CardManager
   trapPrefab: {fileID: 4732507332220453447, guid: bd39488ae6453f64a8a59d05757a91ae, type: 3}
   shufflePrefab: {fileID: 6707397143730638045, guid: 6207c6b076527fb44876ce5eeb5ff4db, type: 3}
   crownPrefab: {fileID: 1877205742077560417, guid: 2b7c76cc661191c4d92a16b2b0aec5ab, type: 3}

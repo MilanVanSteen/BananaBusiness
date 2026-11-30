@@ -76,7 +76,7 @@ public class Player : MonoBehaviour, IPlayer
         // Add logic for starting the player's turn here
     }
 
-    private void DrawACard()
+    public void DrawACard()
     {
         if (drawnCard != null)
         {
@@ -91,7 +91,7 @@ public class Player : MonoBehaviour, IPlayer
             return;
         }
 
-        drawnCard = GameManager.Instance.DrawFromDeck();
+        drawnCard = CardManager.Instance.DrawFromDeck();
         if (drawnCard == null) return;
 
         if (isCPU)

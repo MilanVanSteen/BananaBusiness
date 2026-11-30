@@ -10,6 +10,7 @@ public class CardPlaceManager : MonoBehaviour
     [SerializeField] private Camera cam;
     [SerializeField] private float sizeMultiplier = 1.33f; // 0.15 -> 0.2
     public float SizeMultiplier => sizeMultiplier;
+    [SerializeField] private GameObject deck;
 
     private List<Player> players;
     private Player humanPlayer;
@@ -67,6 +68,13 @@ public class CardPlaceManager : MonoBehaviour
 
         Debug.Log($"Hit: {hit2D.name}");
 
+        // Check if deck was clicked
+        if (deck != null && hit2D.gameObject == deck)
+        {
+            humanPlayer.DrawACard();
+            return;
+        }
+
         Card card = hit2D.GetComponentInParent<Card>();
         PlaySlot slot = card != null ? card.Slot : hit2D.GetComponentInParent<PlaySlot>();
 
@@ -98,6 +106,11 @@ public class CardPlaceManager : MonoBehaviour
 
             if (slot != null && selectedCard != null && humanPlayer.PlaySlots.Contains(slot) && !slot.IsEmpty)
             {
+                if(slot.CardInSlot.CardType != CardType.Crown)
+                {
+                    Debug.Log("Attempting to swap with a non-crown card. Can't.");
+                }
+                
                 // Player clicked on their own card to swap with
                 Player targetPlayer = GameManager.Instance.Players.FirstOrDefault(p => p.PlaySlots.Contains(slot.GetComponent<PlaySlot>() == slot ? slot : null));
                 
