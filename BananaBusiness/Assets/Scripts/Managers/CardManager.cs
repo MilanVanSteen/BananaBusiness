@@ -247,4 +247,9 @@ public class CardManager : MonoBehaviour
 
         Debug.Log("Player " + name + " swapped two cards.");
     }
+
+    public int CountDeck()
+    {
+        return deck.Count;
+    }
 }

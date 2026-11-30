@@ -89,7 +89,7 @@ public class GameManager : MonoBehaviour
 
                 // while (!continueTurn && Time.time < endTime)
                 //     yield return null;
-                
+
                 UIManager.Instance.ShowNextButton(true);
                 while (!continueTurn)
                     yield return null;
@@ -101,8 +101,17 @@ public class GameManager : MonoBehaviour
             }
         }
 
-        CurrentTurnPlayer = null;
         Debug.Log("Round complete.");
+        CurrentTurnPlayer = null;
+
+        // Start the next round
+        RoundStart();
+    }
+
+    public void EndGame()
+    {
+        Debug.Log("Game ended.");
+        // Implement any additional end game logic here, such as showing the final scores or returning to the main menu.
     }
 
     public void NextTurn()

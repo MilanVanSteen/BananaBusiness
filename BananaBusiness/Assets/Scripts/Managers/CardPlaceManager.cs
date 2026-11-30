@@ -114,6 +114,7 @@ public class CardPlaceManager : MonoBehaviour
         if (deck != null && hit2D.gameObject == deck)
         {
             Debug.Log("Deck clicked, drawing card...");
+
             CardManager.Instance.DrawACard(humanPlayer);
             if (CardManager.Instance.HasDrawnCard)
             {
@@ -138,6 +139,15 @@ public class CardPlaceManager : MonoBehaviour
         if (!CardManager.Instance.HasDrawnCard)
         {
             SetInactiveState();
+
+            // End game if deck is now empty
+            if (CardManager.Instance.CountDeck() == 0)
+            {
+                Debug.Log("Deck is empty. Ending game...");
+                GameManager.Instance.EndGame();
+                return;
+            }
+
             GameManager.Instance.NextTurn();
         }
     }
